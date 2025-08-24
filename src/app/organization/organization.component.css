@@ -1,0 +1,65 @@
+.orgs-container {
+  padding: 25px;
+  background: #f3f4f6;
+  min-height: 100vh;
+}
+
+.heading {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 25px;
+  color: #283593;
+}
+
+.table-wrapper {
+  margin-bottom: 25px;
+}
+
+.styled-table th {
+  background: #283593;
+  color: #fff;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.styled-table td {
+  text-transform: capitalize;
+}
+
+.no-rooms {
+  font-style: italic;
+  color: #888;
+}
+
+.note {
+  font-size: 12px;
+  margin-top: 12px;
+  font-style: italic;
+  color: #555;
+}
+
+.forms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 18px;
+}
+
+.block {
+  border-radius: 10px;
+}
+
+mat-form-field {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.success {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.error {
+  color: #c62828;
+  font-weight: 600;
+}

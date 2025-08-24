@@ -1,0 +1,154 @@
+<div class="orgs-container" [@fadeSlide]>
+  <h1 class="heading">Manage Organizations</h1>
+
+  <!-- Table Section -->
+  <mat-card class="block table-wrapper">
+    <mat-card-title>Available Organizations</mat-card-title>
+    <mat-card-content>
+      <table mat-table [dataSource]="tableSource" class="mat-elevation-z2 styled-table">
+
+        <!-- ID -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef> ID </th>
+          <td mat-cell *matCellDef="let org">{{ org.id }}</td>
+        </ng-container>
+
+        <!-- Name -->
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef> Name </th>
+          <td mat-cell *matCellDef="let org">{{ org.name }}</td>
+        </ng-container>
+
+        <!-- Rooms -->
+        <ng-container matColumnDef="rooms">
+          <th mat-header-cell *matHeaderCellDef> Rooms </th>
+          <td mat-cell *matCellDef="let org">
+            <ng-container *ngIf="org.roomNames?.length > 0; else noRoomsFound">
+              <mat-chip-listbox>
+                <mat-chip *ngFor="let r of org.roomNames" color="accent" selected>{{ r }}</mat-chip>
+              </mat-chip-listbox>
+            </ng-container>
+            <ng-template #noRoomsFound>
+              <span class="no-rooms">No rooms assigned</span>
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Action -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef> Actions </th>
+          <td mat-cell *matCellDef="let org">
+            <button mat-icon-button color="warn" (click)="removeOrg(org.id)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colsToDisplay"></tr>
+        <tr mat-row *matRowDef="let row; columns: colsToDisplay"></tr>
+      </table>
+
+      <mat-paginator [pageSizeOptions]="[5]" [length]="allOrganizations.length"></mat-paginator>
+      <p class="note">* Remove an organization only after clearing all reservations.</p>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Forms Section -->
+  <div class="forms-grid">
+    <!-- Add -->
+    <mat-card class="block">
+      <mat-card-title>Create Organization</mat-card-title>
+      <mat-card-content>
+        <form (ngSubmit)="addOrg()" #orgForm="ngForm">
+          <mat-form-field appearance="fill">
+            <mat-label>Name</mat-label>
+            <input matInput [(ngModel)]="orgToCreate.name" name="orgName" required minlength="2" maxlength="25" #orgNameInput="ngModel" />
+            <mat-error *ngIf="orgNameInput.errors?.['required']">Name is required</mat-error>
+            <mat-error *ngIf="orgNameInput.errors?.['minlength']">Min 2 characters</mat-error>
+            <mat-error *ngIf="orgNameInput.errors?.['maxlength']">Max 25 characters</mat-error>
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" type="submit">Create</button>
+          <mat-hint *ngIf="createMsg" class="success">{{ createMsg }}</mat-hint>
+          <mat-hint *ngIf="createError" class="error">{{ createError }}</mat-hint>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Update -->
+    <mat-card class="block">
+      <mat-card-title>Edit Organization</mat-card-title>
+      <mat-card-content>
+        <form (ngSubmit)="editOrg()" #updateForm="ngForm">
+          <mat-form-field appearance="fill">
+            <mat-label>Organization</mat-label>
+            <mat-select [(ngModel)]="selectedOrgId" name="orgId" required>
+              <mat-option *ngFor="let org of allOrganizations" [value]="org.id">{{ org.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill">
+            <mat-label>New Name</mat-label>
+            <input matInput [(ngModel)]="editedName" name="newName" required minlength="2" maxlength="25" />
+          </mat-form-field>
+
+          <button mat-raised-button color="accent" type="submit">Update</button>
+          <mat-hint *ngIf="updateMsg" class="success">{{ updateMsg }}</mat-hint>
+          <mat-hint *ngIf="updateError" class="error">{{ updateError }}</mat-hint>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Add Room -->
+    <mat-card class="block">
+      <mat-card-title>Assign Room</mat-card-title>
+      <mat-card-content>
+        <form (ngSubmit)="assignRoom()" #roomForm="ngForm">
+          <mat-form-field appearance="fill">
+            <mat-label>Organization</mat-label>
+            <mat-select [(ngModel)]="orgForRoomAssign" name="orgToAssignRoom" required>
+              <mat-option *ngFor="let org of allOrganizations" [value]="org.id">{{ org.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill">
+            <mat-label>Room</mat-label>
+            <mat-select [(ngModel)]="roomToAssign" name="roomId" required>
+              <mat-option *ngFor="let r of allRooms" [value]="r.id" [disabled]="!r.availability">{{ r.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" type="submit">Assign</button>
+          <mat-hint *ngIf="assignMsg" class="success">{{ assignMsg }}</mat-hint>
+          <mat-hint *ngIf="assignError" class="error">{{ assignError }}</mat-hint>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Remove Room -->
+    <mat-card class="block">
+      <mat-card-title>Unassign Room</mat-card-title>
+      <mat-card-content>
+        <form (ngSubmit)="unassignRoom()" #removeForm="ngForm">
+          <mat-form-field appearance="fill">
+            <mat-label>Organization</mat-label>
+            <mat-select [(ngModel)]="orgForRoomUnassign" name="orgToRemoveRoom" required>
+              <mat-option *ngFor="let org of allOrganizations" [value]="org.id">{{ org.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill">
+            <mat-label>Room</mat-label>
+            <mat-select [(ngModel)]="roomToUnassign" name="roomName" required>
+              <mat-option *ngFor="let r of allRooms" [value]="r.name">{{ r.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-raised-button color="warn" type="submit">Unassign</button>
+          <mat-hint *ngIf="unassignMsg" class="success">{{ unassignMsg }}</mat-hint>
+          <mat-hint *ngIf="unassignError" class="error">{{ unassignError }}</mat-hint>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

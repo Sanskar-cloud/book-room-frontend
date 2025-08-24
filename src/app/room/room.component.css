@@ -1,0 +1,70 @@
+.rooms-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 40px;
+}
+
+h1 {
+  font-size: 32px;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #3f51b5;
+}
+
+.data-container {
+  display: flex;
+  gap: 40px;
+  width: 100%;
+  align-items: flex-start;
+}
+
+.table-container {
+  flex: 2;
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.forms-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-card {
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.success-message { 
+  color: green;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.error-message { 
+  color: red;
+  font-size: 14px;
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.available {
+  background-color: rgba(76, 175, 80, 0.1);
+}
+
+.not-available {
+  background-color: rgba(244, 67, 54, 0.1);
+}
+
+mat-chip {
+  text-transform: capitalize;
+  font-weight: 500;
+}

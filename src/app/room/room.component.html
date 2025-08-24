@@ -1,0 +1,141 @@
+<div class="rooms-container" [@slideInAnimation]>
+  <h1>Rooms</h1>
+
+  <div class="data-container">
+    <!-- Table -->
+    <div class="table-container mat-elevation-z8">
+      <table mat-table [dataSource]="dataSource" class="mat-table demo-table">
+
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef> Id </th>
+          <td mat-cell *matCellDef="let room">{{ room.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef> Name </th>
+          <td mat-cell *matCellDef="let room">{{ room.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="identifier">
+          <th mat-header-cell *matHeaderCellDef> Room Number </th>
+          <td mat-cell *matCellDef="let room">{{ room.identifier }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="level">
+          <th mat-header-cell *matHeaderCellDef> Level </th>
+          <td mat-cell *matCellDef="let room">{{ room.level }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="availability">
+          <th mat-header-cell *matHeaderCellDef> Availability </th>
+          <td mat-cell *matCellDef="let room">
+            <mat-chip [color]="room.availability ? 'primary' : 'warn'" selected>
+              {{ room.availability ? 'Available' : 'Not Available' }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="numberOfSittingPlaces">
+          <th mat-header-cell *matHeaderCellDef> Seats </th>
+          <td mat-cell *matCellDef="let room">{{ room.numberOfSittingPlaces }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="numberOfStandingPlaces">
+          <th mat-header-cell *matHeaderCellDef> Standing </th>
+          <td mat-cell *matCellDef="let room">{{ room.numberOfStandingPlaces }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="delete">
+          <th mat-header-cell *matHeaderCellDef> Actions </th>
+          <td mat-cell *matCellDef="let room">
+            <button mat-stroked-button color="warn" (click)="deleteRoom(room.id)">Delete</button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let room; columns: displayedColumns;"
+            [ngClass]="{ 'available': room.availability, 'not-available': !room.availability }">
+        </tr>
+      </table>
+      <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" [length]="rooms.length"></mat-paginator>
+    </div>
+
+    <!-- Forms -->
+    <div class="forms-container">
+      <mat-card class="form-card">
+        <h2>Add New Room</h2>
+        <form (ngSubmit)="createRoom()" #roomForm="ngForm">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Room name</mat-label>
+            <input matInput [(ngModel)]="newRoom.name" name="name" required minlength="2" maxlength="20" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Identifier (room number)</mat-label>
+            <input matInput [(ngModel)]="newRoom.identifier" name="identifier" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Level</mat-label>
+            <input matInput type="number" [(ngModel)]="newRoom.level" name="level" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Number of seats</mat-label>
+            <input matInput type="number" [(ngModel)]="newRoom.numberOfSittingPlaces" name="seats" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Number of standing places</mat-label>
+            <input matInput type="number" [(ngModel)]="newRoom.numberOfStandingPlaces" name="stands" required />
+          </mat-form-field>
+
+          <button mat-raised-button color="accent" type="submit">Add Room</button>
+          <div class="success-message" *ngIf="addSuccessMessage">{{ addSuccessMessage }}</div>
+          <div class="error-message" *ngIf="addErrorMessage">{{ addErrorMessage }}</div>
+        </form>
+      </mat-card>
+
+      <mat-card class="form-card">
+        <h2>Update Room</h2>
+        <form (ngSubmit)="updateRoom()" #updateForm="ngForm">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Select Room</mat-label>
+            <mat-select [(ngModel)]="existingRoomId" name="existingRoomId" required>
+              <mat-option *ngFor="let room of rooms" [value]="room.id">{{ room.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>New Name</mat-label>
+            <input matInput [(ngModel)]="newRoomName" name="newName" minlength="2" maxlength="20" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>New Identifier</mat-label>
+            <input matInput [(ngModel)]="newRoomIdentifier" name="newIdentifier" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>New Level</mat-label>
+            <input matInput type="number" [(ngModel)]="newRoomLevel" name="newLevel" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>New Number of Seats</mat-label>
+            <input matInput type="number" [(ngModel)]="newRoomNumberOfSittingPlaces" name="newSeats" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>New Number of Standing Places</mat-label>
+            <input matInput type="number" [(ngModel)]="newRoomNumberOfStandingPlaces" name="newStands" />
+          </mat-form-field>
+
+          <button mat-raised-button color="accent" type="submit">Update Room</button>
+          <div class="success-message" *ngIf="updateSuccessMessage">{{ updateSuccessMessage }}</div>
+          <div class="error-message" *ngIf="updateErrorMessage">{{ updateErrorMessage }}</div>
+        </form>
+      </mat-card>
+    </div>
+  </div>
+</div>

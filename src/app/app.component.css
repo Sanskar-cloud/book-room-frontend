@@ -1,0 +1,73 @@
+/* General container */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+/* Header bar */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #1976d2; /* Primary blue */
+  color: white;
+  padding: 10px 30px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Title styling */
+.app-title {
+  font-size: 22px;
+  font-weight: bold;
+  margin-right: 50px;
+}
+
+/* Nav bar styling */
+.nav-links {
+  display: flex;
+  gap: 30px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: white;
+  padding: 8px 0;
+  position: relative;
+}
+
+.nav-links a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  cursor: pointer;
+  padding: 8px 10px;
+}
+
+/* Active route link */
+.active-link {
+  border-bottom: 3px solid white;
+  font-weight: bold;
+}
+
+/* Main content area */
+.router-view {
+  flex-grow: 1;
+  padding: 20px;
+}
+
+/* Optional: styling for data section inside components */
+.data-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  margin-top: 40px;
+  align-items: center;
+  width: 100%;
+}
+
+h1 {
+  text-align: center;
+  margin: 20px;
+  font-weight: bold;
+}

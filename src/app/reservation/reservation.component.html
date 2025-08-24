@@ -1,0 +1,154 @@
+<div class="booking-wrapper" [@fadeSlide]>
+  <h1 class="main-title">Reservation Center</h1>
+
+  <div class="layout-grid">
+    <!-- Table -->
+    <mat-card class="card full-width">
+      <mat-card-title>Reservations</mat-card-title>
+      <mat-card-content>
+        <table mat-table [dataSource]="dataSource" class="mat-elevation-z3 styled-table">
+          <ng-container matColumnDef="identifier">
+            <th mat-header-cell *matHeaderCellDef>Code</th>
+            <td mat-cell *matCellDef="let row">{{ row.identifier }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="organization">
+            <th mat-header-cell *matHeaderCellDef>Organization</th>
+            <td mat-cell *matCellDef="let row">{{ row.organizationName }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="room">
+            <th mat-header-cell *matHeaderCellDef>Room</th>
+            <td mat-cell *matCellDef="let row">{{ row.roomName }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef>Date</th>
+            <td mat-cell *matCellDef="let row">{{ row.date | date:'MMM d, y' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="startTime">
+            <th mat-header-cell *matHeaderCellDef>Start</th>
+            <td mat-cell *matCellDef="let row">{{ formatTime(row.startTime) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="endTime">
+            <th mat-header-cell *matHeaderCellDef>End</th>
+            <td mat-cell *matCellDef="let row">{{ formatTime(row.endTime) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let row">
+              <button mat-icon-button color="warn" (click)="removeReservation(row.id)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedCols"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedCols"></tr>
+        </table>
+
+        <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Forms -->
+    <div class="forms-container">
+      <!-- Create -->
+      <mat-card class="card">
+        <mat-card-title>New Reservation</mat-card-title>
+        <mat-card-content>
+          <form (ngSubmit)="saveReservation()">
+            <mat-form-field>
+              <mat-label>Identifier</mat-label>
+              <input matInput [(ngModel)]="createForm.identifier" name="identifier" required />
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Organization</mat-label>
+              <mat-select [(ngModel)]="createForm.organization" name="organization" required>
+                <mat-option *ngFor="let org of orgList" [value]="org">{{ org.name }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Room</mat-label>
+              <mat-select [(ngModel)]="createForm.room" name="room" required>
+                <mat-option *ngFor="let rm of roomList" [value]="rm">{{ rm.name }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Date</mat-label>
+              <input matInput [matDatepicker]="dp1" [(ngModel)]="createForm.date" name="date" required />
+              <mat-datepicker-toggle matSuffix [for]="dp1"></mat-datepicker-toggle>
+              <mat-datepicker #dp1></mat-datepicker>
+            </mat-form-field>
+
+            <div class="time-group">
+              <mat-form-field>
+                <mat-label>Start</mat-label>
+                <input matInput type="time" [(ngModel)]="createForm.startTime" name="start" required />
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>End</mat-label>
+                <input matInput type="time" [(ngModel)]="createForm.endTime" name="end" required />
+              </mat-form-field>
+            </div>
+
+            <button mat-raised-button color="accent">Create</button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Update -->
+      <mat-card class="card">
+        <mat-card-title>Edit Reservation</mat-card-title>
+        <mat-card-content>
+          <form (ngSubmit)="applyUpdate()">
+            <mat-form-field>
+              <mat-label>Select</mat-label>
+              <mat-select [(ngModel)]="editReservationId" name="selected" required>
+                <mat-option *ngFor="let res of reservationsList" [value]="res.id">
+                  {{ res.identifier }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Identifier</mat-label>
+              <input matInput [(ngModel)]="editIdentifier" name="newId" />
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Date</mat-label>
+              <input matInput [matDatepicker]="dp2" [(ngModel)]="editDate" name="newDate" />
+              <mat-datepicker-toggle matSuffix [for]="dp2"></mat-datepicker-toggle>
+              <mat-datepicker #dp2></mat-datepicker>
+            </mat-form-field>
+
+            <div class="time-group">
+              <mat-form-field>
+                <mat-label>Start</mat-label>
+                <input matInput type="time" [(ngModel)]="editStart" name="newStart" />
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>End</mat-label>
+                <input matInput type="time" [(ngModel)]="editEnd" name="newEnd" />
+              </mat-form-field>
+            </div>
+
+            <button mat-raised-button color="primary">Update</button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="messages">
+      <span class="info" *ngIf="infoMsg">{{ infoMsg }}</span>
+      <span class="error" *ngIf="errorMsg">{{ errorMsg }}</span>
+    </div>
+  </div>
+</div>

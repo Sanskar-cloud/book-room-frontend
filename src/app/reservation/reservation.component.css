@@ -1,0 +1,69 @@
+.booking-wrapper {
+  padding: 25px;
+  background: #f4f6f9;
+  min-height: 100vh;
+}
+
+.main-title {
+  text-align: center;
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 25px;
+  color: #3949ab;
+}
+
+.layout-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.styled-table th {
+  background: #3949ab;
+  color: #fff;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.styled-table td {
+  text-transform: capitalize;
+}
+
+.forms-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+}
+
+.card {
+  width: 380px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+mat-form-field {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.time-group {
+  display: flex;
+  gap: 12px;
+}
+
+.info {
+  color: green;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.error {
+  color: crimson;
+  font-weight: 600;
+  margin-top: 10px;
+}
